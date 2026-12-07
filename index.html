@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini PDF Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    .box { position: absolute; cursor: move; }
+    .txt { min-width: 50px; padding: 2px 4px; outline: none; white-space: pre-wrap; line-height: 1.2; }
+    .whiteout { background: #fff; border: 1px dashed #94a3b8; resize: both; overflow: hidden; }
+    .img-box { resize: both; overflow: hidden; }
+    .img-box img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .selected { outline: 2px solid #2563eb; }
+  </style>
+</head>
+<body class="h-screen flex flex-col bg-slate-200 text-slate-800 overflow-hidden">
+
+  <!-- Top Bar -->
+  <header class="bg-blue-700 text-white px-4 py-2 flex items-center justify-between shadow">
+    <span class="font-bold tracking-wide">PDF Editor</span>
+    <div class="flex gap-2">
+      <label class="bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded text-sm cursor-pointer">
+        Open PDF <input id="pdf-input" type="file" accept="application/pdf" class="hidden" />
+      </label>
+      <button id="export-btn" disabled class="bg-white text-blue-700 font-semibold px-3 py-1 rounded text-sm disabled:opacity-40">
+        Export PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="bg-slate-100 border-b px-4 py-2 flex flex-wrap items-center gap-2 text-sm">
+    <button data-tool="select" class="tool-btn bg-blue-100 border border-blue-500 px-2.5 py-1 rounded">Select</button>
+    <button data-tool="text" class="tool-btn hover:bg-slate-200 px-2.5 py-1 rounded">+ Text</button>
+    <button data-tool="whiteout" class="tool-btn hover:bg-slate-200 px-2.5 py-1 rounded">Whiteout</button>
+
+    <label class="hover:bg-slate-200 px-2.5 py-1 rounded cursor-pointer">
+      + Image <input id="img-input" type="file" accept="image/png,image/jpeg" class="hidden" />
+    </label>
+    <button id="open-sign" class="hover:bg-slate-200 px-2.5 py-1 rounded">Sign</button>
+
+    <span class="h-5 w-px bg-slate-300 mx-1"></span>
+
+    <select id="font-family" class="border rounded px-2 py-1 bg-white">
+      <option value="Helvetica">Helvetica</option>
+      <option value="TimesRoman">Times</option>
+      <option value="Courier">Courier</option>
+    </select>
+    <input id="font-size" type="number" value="16" min="8" max="72" class="border rounded px-2 py-1 w-16 bg-white" />
+    <input id="font-color" type="color" value="#000000" class="w-7 h-7 border rounded cursor-pointer bg-white" />
+    <button id="bold-btn" class="border rounded px-2 py-1 font-bold bg-white">B</button>
+    <button id="italic-btn" class="border rounded px-2 py-1 italic bg-white">I</button>
+
+    <button id="del-btn" class="ml-auto text-red-600 hover:bg-red-50 px-2.5 py-1 rounded">Delete</button>
+  </div>
+
+  <!-- Pages Area -->
+  <main id="workspace" class="flex-1 overflow-auto p-6 flex flex-col items-center gap-6">
+    <div id="empty" class="bg-white p-8 rounded-lg shadow text-center mt-16">
+      <p class="text-slate-600 mb-4">Upload a PDF to add text, whiteout, images, or a signature.</p>
+      <label class="bg-blue-700 text-white px-4 py-2 rounded font-semibold cursor-pointer">
+        Choose PDF <input id="pdf-input-empty" type="file" accept="application/pdf" class="hidden" />
+      </label>
+    </div>
+    <div id="pages" class="flex flex-col items-center gap-6"></div>
+  </main>
+
+  <!-- Signature Modal -->
+  <div id="sign-modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-xl p-4 w-96">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-semibold">Draw Signature</h3>
+        <input id="sign-color" type="color" value="#0f2b5b" class="w-6 h-6 cursor-pointer" />
+      </div>
+      <canvas id="sign-pad" width="350" height="140" class="border rounded w-full bg-slate-50 touch-none"></canvas>
+      <div class="flex justify-end gap-2 mt-3 text-sm">
+        <button id="clear-sign" class="px-3 py-1 rounded border">Clear</button>
+        <button id="cancel-sign" class="px-3 py-1 rounded border">Cancel</button>
+        <button id="add-sign" class="px-3 py-1 rounded bg-blue-700 text-white font-semibold">Insert</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
